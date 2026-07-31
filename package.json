@@ -1,5 +1,5 @@
 {
-  "name": "taskflow",
+  "name": "kanvrix",
   "private": true,
   "scripts": {
     "client": "npm run dev --prefix client",
