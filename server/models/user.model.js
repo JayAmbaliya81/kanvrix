@@ -34,8 +34,10 @@ const userSchema = new Schema(
             type: Schema.Types.ObjectId,
             ref: "Organization"
         },
-
-
+        status:{
+            type:String,
+            enum:['ACTIVE','INACTIVE']
+        },
         avatarUrl: {
             type: String, // cloudinary URL
             required: true,
@@ -64,9 +66,9 @@ userSchema.statics.findActive = function () {
     return this.find({ status: 'ACTIVE' });
 };
 
-// userSchema.methods.isOwner = function (userId) {
-//     return this.ownerId?.equals(userId);
-// }
+userSchema.methods.isOwner = function (ownerId) {
+    return this._id?.equals(ownerId);
+}
 
 userSchema.methods.isPasswordCorrect = async function (password) {
     return await bcrypt.compare(password, this.password)
