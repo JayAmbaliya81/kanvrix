@@ -1,0 +1,195 @@
+import { ApiError, ApiResponse, asyncHandler } from "../utils";
+import { Workspace } from '../models/workspace.model.js'
+import { isValidObjectId } from "mongoose";
+
+
+const listWorkspaces = asyncHandler(async (req, res) => {
+    const { organizationId } = req.params;
+    const {
+        page = 1,
+        limit = 10,
+        query = '',
+        status = 'ACTIVE',
+        sortBy = "createdAt",
+        sortType = "desc",
+    } = req.query
+
+    if (!organizationId?.trim()) {
+        throw new ApiError(400, "All fields are required")
+    }
+    if (!isValidObjectId(organizationId)) {
+        throw new ApiError(400, "OrganizationId is invalid");
+    }
+    const limitValue = Math.min(parseInt(limit), 10);
+    const sortOrder = sortType === 'asc' ? 1 : -1;
+    const allowedSortFields = ["name", "status", "createdAt", "updatedAt"]
+    const sortField = allowedSortFields.includes(sortBy) ? sortBy : "createdAt";
+
+    const Workspaces = Workspace.aggregate([
+        {
+            $match: {
+                organizationId,
+                $or: [
+                    { name: { $regex: query, $options: "i" } },
+                    { slug: { $regex: query, $options: "i" } }
+                ]
+            }
+        },
+        {
+            $sort: {
+                [sortField]: sortOrder,
+            }
+        }
+
+    ])
+    const options = {
+        page: parseInt(page),
+        limit: limitValue
+    }
+    const workspaceList = await Workspace.aggregatePaginate(Workspaces, options);
+
+    return res
+        .status(200)
+        .json(
+            new ApiResponse(
+                200,
+                workspaceList,
+                "Workspaces fetched Successfully"
+            )
+        )
+})
+
+
+const createWorkspace = asyncHandler(async (req, res) => {
+    const { organizationId } = req.params;
+    const iconLocalPath = req.files?.icon?.[0]?.path;
+    try {
+        const { name, slug, description, color, visibility } = req.body;
+        if ([name, organizationId, slug].some((field) => field?.trim() === "")) {
+            throw new ApiError(400, "All fields are required")
+        }
+        if (!isValidObjectId(organizationId)) {
+            throw new ApiError(400, "OrganizationId is invalid");
+        }
+        const existedWorkspace = await Workspace.findOne({
+            organizationId,
+            slug
+        })
+        if (existedWorkspace) {
+            throw new ApiError(409, "Workspace with slug and Organization already exists")
+        }
+
+        if (iconLocalPath) {
+            const icon = await uploadOnCloudinary(iconLocalPath, "image", {})
+            if (!icon) {
+                throw new ApiError(400, "Icon file is not uploading");
+            }
+        }
+
+        const workspace = await Workspace.create({
+            organizationId,
+            name,
+            slug,
+            description: description.trim() || "",
+            icon: icon?.secure_url || "",
+            color: color || "",
+            visibility,
+            createdBy: req.user?._id,
+        })
+
+        const createdWorkspace = Workspace.findById(workspace?._id);
+        if (!createdWorkspace) {
+            throw new ApiError(500, "Something went wrong while creating Workspace")
+        }
+        console.log("Workspace created Successfully!!");
+        return res
+            .status(201)
+            .json(
+                new ApiResponse(200, createdWorkspace, "Workspace created Successfully")
+            )
+    } catch (error) {
+        if (iconLocalPath && fs.existsSync(iconLocalPath)) {
+            fs.unlinkSync(iconLocalPath)
+        }
+        throw error;
+    }
+})
+
+
+
+const findWorkspace = asyncHandler(async (req, res) => {
+    const { workspaceId } = req.params;
+    if (!workspaceId?.trim()) {
+        throw new ApiError(400, "workspaceId is required (not provided)!!")
+    }
+    if (!isValidObjectId(workspaceId)) {
+        throw new ApiError(400, "workspaceId is invalid");
+    }
+    const workspace = Workspace.findById(workspaceId);
+    if (!workspace) {
+        throw new ApiError(404, "Workspace does not exists!!");
+    }
+    return res
+        .status(200)
+        .json(
+            new ApiResponse(200,
+                workspace,
+                "Workspace fetched successfully"
+            )
+        )
+})
+
+
+const updateWorkspace = asyncHandler(async (req, res) => {
+    const { workspaceId } = req.params;
+    const { name, slug, description, color, visibility } = req.body;
+    if (!workspaceId?.trim()) {
+        throw new ApiError(400, "WorkspaceId is required (not provided)!!")
+    }
+    if (!isValidObjectId(workspaceId)) {
+        throw new ApiError(400, "WorkspaceId is not valid!!")
+    }
+
+    if ([name, slug, description, color, visibility].some((field) => field?.trim() === "")) {
+        throw new ApiError(400, "All fields are required");
+    }
+    const workspace = await Workspace.findByIdAndUpdate(
+        workspaceId,
+        {
+            $set: {
+                name,
+                slug,
+                description,
+                color,
+                visibility
+            }
+        },
+        {
+            returnDocument: 'after'
+        }
+    )
+    console.log(workspace);
+    if (!workspace) {
+        throw new ApiError(400, "workspace does not exists");
+    }
+    return res
+        .status(200)
+        .json(new ApiResponse(
+            200,
+            workspace,
+            "Workspace updated Successfully!!")
+        )
+})
+
+
+const archiveWorkspace = asyncHandler(async (req, res) => {
+    // TODO: modify model of workspace during implementation
+})
+
+export {
+    listWorkspaces,
+    createWorkspace,
+    findWorkspace,
+    updateWorkspace,
+    archiveWorkspace,
+}

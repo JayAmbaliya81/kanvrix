@@ -1,5 +1,5 @@
 import mongoose, { Schema } from "mongoose";
-
+import mongooseAggregatePaginate from "mongoose-aggregate-paginate-v2"
 const organizationSchema = new Schema(
     {
         name: {
@@ -29,7 +29,11 @@ const organizationSchema = new Schema(
             enum: ["FREE", "STARTER", "PRO", "ENTERPRISE"],
             default: "FREE",
         },
-        logo: {
+        logoUrl: {
+            type: String,
+            default: ""
+        },
+        logo_publicId: {
             type: String,
             default: ""
         },
@@ -71,5 +75,7 @@ organizationSchema.statics.findBySlug = function (slug) {
         slug,
     });
 };
+
+organizationSchema.plugin(mongooseAggregatePaginate)
 
 export const Organization = mongoose.model("Organization", organizationSchema);

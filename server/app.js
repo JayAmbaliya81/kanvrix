@@ -5,8 +5,7 @@ import helmet from 'helmet'
 import morgan from "morgan"
 import rateLimiter from './middlewares/rateLimiter.middleware.js'
 import { errorHandler } from './middlewares/errorHandler.middleware.js'
-import { ApiError } from './utils/ApiError.js'
-import { ApiResponse } from './utils/ApiResponse.js'
+import { ApiError, ApiResponse } from './utils/index.js'
 
 const app = express()
 
@@ -36,12 +35,22 @@ app.get("/api/v1/health", (req, res) => {
 
 
 // route import
-import authRouter from "./routes/auth.routes.js"
+import {
+    authRouter,
+    OrgRouter,
+    OrgWorkspaceRouter,
+    workspaceRouter,
+
+} from "./routes/index.js"
+
 
 
 
 // routes declaration
 app.use("/api/v1/auth", authRouter)
+app.use("/api/v1/organizations",OrgRouter)
+app.use("/api/v1/organizations/:organizationId/workspaces",OrgWorkspaceRouter)
+app.use("/api/v1/workspaces",workspaceRouter)
 
 
 

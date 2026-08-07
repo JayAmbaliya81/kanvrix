@@ -1,4 +1,5 @@
 import mongoose, { Schema } from "mongoose";
+import mongooseAggregatePaginate from "mongoose-aggregate-paginate-v2";
 
 const workspaceSchema = new Schema(
     {
@@ -8,8 +9,6 @@ const workspaceSchema = new Schema(
             required: [true, "Organization is required"],
             index: true,
         },
-
-
         name: {
             type: String,
             required: [true, "Workspace name is required"],
@@ -83,7 +82,7 @@ workspaceSchema.methods.isPublic = function () {
 
 
 // may have bug(check for bug here)
-workspaceSchema.methods.isOwner = function(userId){
+workspaceSchema.methods.isOwner = function (userId) {
     return this.organizationId?.equals(userId);
 }
 
@@ -96,5 +95,7 @@ workspaceSchema.statics.findBySlug = function (
         slug,
     });
 };
+
+workspaceSchema.plugin(mongooseAggregatePaginate)
 
 export const Workspace = mongoose.model("Workspace", workspaceSchema);
