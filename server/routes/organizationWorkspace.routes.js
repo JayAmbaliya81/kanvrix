@@ -4,6 +4,7 @@ import {
     listWorkspaces,
     createWorkspace
 } from "../controllers/workspace.controller.js";
+import { upload } from "../middlewares/upload.middleware.js";
 
 const router = Router({ mergeParams: true })
 
@@ -12,6 +13,14 @@ router.use(verifyJWT);
 
 router.route("/")
     .get(listWorkspaces)
-    .post(createWorkspace);
+    .post(
+        upload.fields([
+            {
+                name: "icon",
+                maxCount: 1
+            }
+        ]),
+        createWorkspace
+    );
 
 export default router;

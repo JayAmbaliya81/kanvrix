@@ -1,6 +1,8 @@
-import { ApiError, ApiResponse, asyncHandler } from "../utils";
-import { Organization } from '../models/organization.model.js'
+import fs from "fs"
 import { isValidObjectId } from "mongoose";
+import { Organization } from '../models/organization.model.js';
+import { ApiError, ApiResponse, asyncHandler } from "../utils/index.js";
+import { uploadOnCloudinary } from "../config/cloudinary.js";
 
 const listOrganizations = asyncHandler(async (req, res) => {
     const {
@@ -28,7 +30,7 @@ const listOrganizations = asyncHandler(async (req, res) => {
     if (status) {
         matchStage.status = status;
     }
-
+    console.log(status);
     const Organizations = Organization.aggregate([
         {
             $match: matchStage
@@ -96,9 +98,9 @@ const createOrganization = asyncHandler(async (req, res) => {
         if (existedOrganization) {
             throw new ApiError(409, "Organization with slug and user already exists")
         }
-
+        let logo;
         if (logoLocalPath) {
-            const logo = await uploadOnCloudinary(logoLocalPath, "image", {})
+            logo = await uploadOnCloudinary(logoLocalPath, "image", {})
 
             if (!logo) {
                 throw new ApiError(400, "logo file is not uploading");
@@ -146,7 +148,7 @@ const findOrganization = asyncHandler(async (req, res) => {
         throw new ApiError(400, "OrganizationId is invalid");
     }
     // const objectOrganizationId = new mongoose.Types.ObjectId(organizationId);
-    const organization = Organization.findById(organizationId).select("-logo_publicId");
+    const organization = await Organization.findById(organizationId).select("-logo_publicId");
     if (!organization) {
         throw new ApiError(404, "Organization does not exists!!")
     }
@@ -162,7 +164,7 @@ const findOrganization = asyncHandler(async (req, res) => {
 const updateOrganization = asyncHandler(async (req, res) => {
     const { organizationId } = req.params
     const { name, slug, subscriptionPlan, status } = req.body;
-    const logoLocalPath = req.file?.path
+    const logoLocalPath = req.files?.logo?.[0]?.path;
 
     if (!organizationId?.trim()) {
         throw new ApiError(400, "OrganizationId is required (not provided)!!")
@@ -194,6 +196,9 @@ const updateOrganization = asyncHandler(async (req, res) => {
         }
     )
     console.log(organization);
+    if (!organization) {
+        throw new ApiError(400, "Organization does not exists or unauthorized")
+    }
     if (logoLocalPath && organization) {
         // const thumbnail = await uploadOnCloudinary(
         // no need to store it as it will not changes publicId and url 
@@ -206,9 +211,6 @@ const updateOrganization = asyncHandler(async (req, res) => {
                 invalidate: true
             }
         )
-    }
-    if(!organization){
-        throw new ApiError(400,"Organization does not exists")
     }
 
     return res
@@ -254,9 +256,9 @@ const archiveOrganization = asyncHandler(async (req, res) => {
 })
 
 export {
-    listOrganizations,
+    archiveOrganization,
     createOrganization,
     findOrganization,
-    updateOrganization,
-    archiveOrganization,
-}
+    listOrganizations,
+    updateOrganization
+};
