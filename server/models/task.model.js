@@ -1,4 +1,5 @@
 import mongoose, { Schema } from "mongoose";
+import mongooseAggregatePaginate from "mongoose-aggregate-paginate-v2";
 
 const taskSchema = new mongoose.Schema(
   {
@@ -212,6 +213,7 @@ taskSchema.statics.findOverdue = function () {
   });
 };
 
+taskSchema.plugin(mongooseAggregatePaginate);
 
 taskSchema.pre("save", function (next) {
   this.title = this.title.trim();
