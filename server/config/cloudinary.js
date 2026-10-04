@@ -36,6 +36,11 @@ const uploadOnCloudinary = async (
         console.log("ERROR while uploading/updating on cloudinary : ", error);
         throw new ApiError(500, "Cloudinary upload failed");
     }
+    finally{
+         if (localFilePath && fs.existsSync(localFilePath)) {
+            fs.unlinkSync(localFilePath);
+        }
+    }
 }
 
 const deleteOnCloudinary = async (

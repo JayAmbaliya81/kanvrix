@@ -46,6 +46,15 @@ const attachmentSchema = new mongoose.Schema(
             required: [true, "Cloudinary public ID is required"],
             trim: true,
         },
+        resourceType: {        // required at the deletion in cloudinary ex: img,video etc..,
+            type: String,
+            required: [true, "Cloudinary resource type is required"],
+            enum: [
+                "image",
+                "video",
+                "raw",
+            ],
+        },
 
         mimeType: {
             type: String,

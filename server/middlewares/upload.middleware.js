@@ -1,4 +1,3 @@
-import { error } from "console";
 import multer from "multer";
 import path from "path";
 
@@ -12,7 +11,18 @@ const storage = multer.diskStorage({
   },
 
 })
-
+const allowedMimeTypes = [
+  "application/pdf",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.ms-powerpoint",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  "application/zip",
+  "application/x-rar-compressed",
+  "application/x-7z-compressed",
+];
 export const upload = multer({
   storage,
   limits: {
@@ -20,11 +30,15 @@ export const upload = multer({
   },
   fileFilter: function (req, file, cb) {
     if (
-      !file.mimetype.startsWith("image/") &&
-      !file.mimetype.startsWith("video/")
+      file.mimetype.startsWith("image/") ||
+      file.mimetype.startsWith("video/") ||
+      file.mimetype.startsWith("audio/") ||
+      file.mimetype.startsWith("text/") ||
+      allowedMimeTypes.includes(file.mimetype)
     ) {
-      return cb(new Error("Invalid file type"), false);
+      return cb(null, true);
     }
-    cb(null, true);
+
+    cb(new Error("Invalid file type"), false);
   }
 })
