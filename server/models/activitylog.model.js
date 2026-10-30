@@ -1,4 +1,5 @@
 import mongoose, { Schema } from "mongoose";
+import mongooseAggregatePaginate from "mongoose-aggregate-paginate-v2";
 
 const activityLogSchema = new mongoose.Schema(
     {
@@ -107,5 +108,7 @@ activityLogSchema.statics.findByTarget = function (targetType, targetId) {
         })
         .sort({ createdAt: -1, });
 };
+
+activityLogSchema.plugin(mongooseAggregatePaginate);
 
 export const ActivityLog = mongoose.model("ActivityLog", activityLogSchema);

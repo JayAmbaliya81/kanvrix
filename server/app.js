@@ -40,7 +40,9 @@ import {
     OrgRouter,
     OrgWorkspaceRouter,
     workspaceRouter,
-
+    labelRouter,
+    notificationRouter,
+    invitationRouter
 } from "./routes/index.js"
 
 
@@ -48,10 +50,12 @@ import {
 
 // routes declaration
 app.use("/api/v1/auth", authRouter)
-app.use("/api/v1/organizations",OrgRouter)
-app.use("/api/v1/organizations/:organizationId/workspaces",OrgWorkspaceRouter)
-app.use("/api/v1/workspaces",workspaceRouter)
-
+app.use("/api/v1/organizations", OrgRouter)
+app.use("/api/v1/organizations/:organizationId/workspaces", OrgWorkspaceRouter)
+app.use("/api/v1/workspaces", workspaceRouter)
+app.use("/api/v1/labels", labelRouter);
+app.use("/api/v1/notifications", notificationRouter);
+app.use("/api/v1/invitations", invitationRouter);
 
 
 // Global Error Handler

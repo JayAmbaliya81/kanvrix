@@ -2,7 +2,7 @@ import { ApiError, ApiResponse, asyncHandler } from "../utils/index.js";
 import { Workspace } from '../models/workspace.model.js'
 import mongoose, { isValidObjectId } from "mongoose";
 import { Organization } from "../models/organization.model.js";
-
+import { uploadOnCloudinary } from "../config/cloudinary.js";
 
 const listWorkspaces = asyncHandler(async (req, res) => {
     const { organizationId } = req.params;
@@ -29,7 +29,7 @@ const listWorkspaces = asyncHandler(async (req, res) => {
     const Workspaces = Workspace.aggregate([
         {
             $match: {
-                organizationId:new mongoose.Types.ObjectId(organizationId),
+                organizationId: new mongoose.Types.ObjectId(organizationId),
                 status,
                 $or: [
                     { name: { $regex: query, $options: "i" } },
@@ -130,7 +130,7 @@ const findWorkspace = asyncHandler(async (req, res) => {
     if (!isValidObjectId(workspaceId)) {
         throw new ApiError(400, "workspaceId is invalid");
     }
-    const workspace =await Workspace.findById(workspaceId);
+    const workspace = await Workspace.findById(workspaceId);
     if (!workspace) {
         throw new ApiError(404, "Workspace does not exists!!");
     }
@@ -189,7 +189,7 @@ const updateWorkspace = asyncHandler(async (req, res) => {
 
 const archiveWorkspace = asyncHandler(async (req, res) => {
     // TODO: modify model of workspace during implementation
-    return res.status(200).json(new ApiResponse(201,"implementation not completed"))
+    return res.status(200).json(new ApiResponse(201, "implementation not completed"))
 })
 
 export {

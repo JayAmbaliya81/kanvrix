@@ -22,6 +22,12 @@ const notificationSchema = new mongoose.Schema(
       default: null,
     },
 
+    projectId: {
+      type: Schema.Types.ObjectId,
+      ref: "Project",
+      default: null,
+      index: true,
+    },
     type: {
       type: String,
       enum: [
@@ -37,7 +43,7 @@ const notificationSchema = new mongoose.Schema(
         "SYSTEM"
       ],
       required: true,
-      index:true,
+      index: true,
     },
 
     title: {
@@ -95,6 +101,11 @@ const notificationSchema = new mongoose.Schema(
 notificationSchema.index({
   userId: 1,
   isRead: 1,
+});
+
+notificationSchema.index({
+  projectId: 1,
+  createdAt: -1,
 });
 
 notificationSchema.index({
