@@ -1,28 +1,18 @@
-import { useState, useEffect } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
+import { RouterProvider } from "react-router-dom";
 
+import { Toaster } from "sonner";
 
-function App() {
-  const [message, setMessage] = useState("");
+import router from "@/routes/router";
 
+export default function App() {
+    return (
+        <>
+            <RouterProvider router={router} />
 
-  return (
-    <div
-      style={{
-        textAlign: "center",
-        marginTop: "100px",
-        fontFamily: "Arial",
-      }}
-    >
-     
-
-      <h2>React + Express</h2>
-
-      <p>react is running <span className='text-xl text-green-500'>with tailwind</span> and express</p>
-    </div>
-  );
+            <Toaster
+                richColors
+                position="top-right"
+            />
+        </>
+    );
 }
-
-export default App;
