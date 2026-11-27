@@ -53,6 +53,9 @@ const registerUser = asyncHandler(async (req, res) => {
             name,
             email,
             password,
+            role: "MEMBER",
+            organizationId: null,
+            status: "ACTIVE",
             avatarUrl: avatar.secure_url,
             avatar_publicId: avatar.public_id,
         })
@@ -180,7 +183,7 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
             secure: true
         }
 
-        const { accessToken, refreshToken:newRefreshToken } = await generateAccessAndRefreshTokens(user)
+        const { accessToken, refreshToken: newRefreshToken } = await generateAccessAndRefreshTokens(user)
         console.log("Refreshed access tokens successfully!!")
         return res
             .status(200)

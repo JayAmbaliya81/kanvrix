@@ -525,11 +525,16 @@ export default function NotificationPage() {
         refetch,
     } = useCurrentUser();
 
-    const user =
-        authData?.user ?? authData;
+    const user = authData?.user ?? authData;
 
-    const scope =
-        getNotificationScope(user);
+    const scope = getNotificationScope(user);
+
+    console.log("Auth Data:", authData);
+    console.log("User:", user);
+    console.log("User ID:", user?._id);
+    console.log("User Role:", user?.role);
+    console.log("Organization ID:", user?.organizationId);
+    console.log("Notification Scope:", scope);
 
     if (isPending) {
         return (

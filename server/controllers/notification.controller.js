@@ -96,17 +96,18 @@ const listNotifications = asyncHandler(async (req, res) => {
                     organizationId
                 );
         }
-    } else if (req.user.role === "OWNER") {
-        if (!organizationId) {
+    }
+    else if (req.user.role === "OWNER") {
+        if (!req.user.organizationId) {
             throw new ApiError(
-                400,
-                "OrganizationId is required"
+                403,
+                "User has no organization assigned"
             );
         }
 
         matchStage.organizationId =
             new mongoose.Types.ObjectId(
-                organizationId
+                req.user.organizationId
             );
     } else if (
         req.user.role === "PROJECT_MANAGER" ||

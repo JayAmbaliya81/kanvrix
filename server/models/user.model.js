@@ -23,8 +23,8 @@ const userSchema = new Schema(
             enum: {
                 values: ['SUPER_ADMIN', 'OWNER', 'PROJECT_MANAGER', 'MEMBER'],
                 message: 'Invalid Role value!!'
-
-            }
+            },
+            default:"MEMBER",
         },
         password: {
             type: String,
@@ -32,11 +32,13 @@ const userSchema = new Schema(
         },
         organizationId: {
             type: Schema.Types.ObjectId,
-            ref: "Organization"
+            ref: "Organization",
+            default:null
         },
         status:{
             type:String,
-            enum:['ACTIVE','INACTIVE']
+            enum:['ACTIVE','INACTIVE'],
+            default:"ACTIVE"
         },
         avatarUrl: {
             type: String, // cloudinary URL

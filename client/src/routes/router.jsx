@@ -91,8 +91,6 @@ const router = createBrowserRouter([
                         path: ROUTES.EDIT_ORGANIZATION,
                         element: <EditOrganizationPage />,
                     },
-
-
                     {
                         path: ROUTES.workspace.LIST,
                         element: <WorkspacePage />,

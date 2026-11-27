@@ -1,4 +1,5 @@
 import mongoose, { Schema } from "mongoose";
+import mongooseAggregatePaginate from "mongoose-aggregate-paginate-v2";
 
 const notificationSchema = new mongoose.Schema(
   {
@@ -148,5 +149,7 @@ notificationSchema.statics.findRecent = function (
     })
     .limit(limit);
 };
+
+notificationSchema.plugin(mongooseAggregatePaginate)
 
 export const Notification = mongoose.model("Notification", notificationSchema);

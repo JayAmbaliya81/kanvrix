@@ -1,5 +1,6 @@
 import fs from "fs"
 import { isValidObjectId } from "mongoose";
+import { User } from "../models/user.model.js";
 import { Organization } from '../models/organization.model.js';
 import { ApiError, ApiResponse, asyncHandler } from "../utils/index.js";
 import { uploadOnCloudinary } from "../config/cloudinary.js";
@@ -116,6 +117,19 @@ const createOrganization = asyncHandler(async (req, res) => {
             logo_publicId: logo?.public_id || "",
             status,
         })
+        await User.findByIdAndUpdate(
+            req.user._id,
+            {
+                $set: {
+                    role: "OWNER",
+                    organizationId: organization._id
+                }
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        );
 
         const createdOrganization = await Organization.findById(organization._id).select("-logo_publicId");
 
