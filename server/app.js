@@ -9,13 +9,13 @@ import { ApiError, ApiResponse } from './utils/index.js'
 
 const app = express()
 
-app.use(helmet())
 
 app.use(cors({
     origin: process.env.CORS_ORIGIN,
     credentials: true
 }))
 
+app.use(helmet());
 
 app.use(rateLimiter)
 
@@ -57,13 +57,13 @@ app.use("/api/v1/auth", authRouter)
 app.use("/api/v1/organizations", OrgRouter)
 app.use("/api/v1/organizations/:organizationId/workspaces", OrgWorkspaceRouter)
 app.use("/api/v1/workspaces", workspaceRouter);
-app.use("/api/v1/projects",projectRouter);
+app.use("/api/v1/projects", projectRouter);
 app.use("/api/v1/labels", labelRouter);
 app.use("/api/v1/notifications", notificationRouter);
 app.use("/api/v1/invitations", invitationRouter);
-app.use("/api/v1/comments",commentRouter);
-app.use("/api/v1/tasks",taskRouter)
-app.use("/api/v1/attachments",attachmentRouter);
+app.use("/api/v1/comments", commentRouter);
+app.use("/api/v1/tasks", taskRouter)
+app.use("/api/v1/attachments", attachmentRouter);
 
 // Global Error Handler
 app.use(errorHandler);

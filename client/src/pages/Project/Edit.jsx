@@ -1,5 +1,7 @@
+import PageLoader from "@/components/ui/PageLoader";
+import EmptyState from "@/components/ui/EmptyState";
 import { useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -27,7 +29,7 @@ export default function EditProjectPage() {
 
     const queryClient = useQueryClient();
 
-    const { data } = useProject(projectId);
+    const { data, isLoading, isError } = useProject(projectId);
 
     const mutation = useUpdateProject();
 
@@ -40,21 +42,31 @@ export default function EditProjectPage() {
         resolver: zodResolver(projectSchema),
     });
 
+
     useEffect(() => {
-        if (data) {
-            reset({
-                title: data.title,
-                slug: data.slug,
-                description: data.description,
-                managerId: data.managerId,
-                status: data.status,
-                priority: data.priority,
-                visibility: data.visibility,
-                startDate: data.startDate || "",
-                deadline: data.deadline || "",
-                teamMembers: data.teamMembers || [],
-            });
-        }
+        if (!data) return;
+
+        reset({
+            title: data.title ?? "",
+            slug: data.slug ?? "",
+            description: data.description ?? "",
+
+            managerId:
+                data.managerId?._id ??
+                data.managerId ??
+                "",
+
+            status: data.status ?? "PLANNING",
+            priority: data.priority ?? "MEDIUM",
+            visibility: data.visibility ?? "PRIVATE",
+
+            startDate: data.startDate?.slice(0, 10) || "",
+            deadline: data.deadline?.slice(0, 10) || "",
+
+            teamMembers: (data.teamMembers ?? [])
+                .map((member) => member?._id ?? member)
+                .filter(Boolean),
+        });
     }, [data, reset]);
 
     const onSubmit = (values) => {
@@ -72,7 +84,7 @@ export default function EditProjectPage() {
                     });
 
                     navigate(
-                        ROUTES.project.details(projectId),
+                        (ROUTES.project?.details?.(projectId) ?? ROUTES.PROJECT_DETAILS.replace(":projectId", projectId)),
                     );
                 },
 
@@ -83,13 +95,21 @@ export default function EditProjectPage() {
         );
     };
 
+    if (isLoading) return <PageLoader />;
+    if (isError || !data) return <EmptyState title="Unable to load project" description="Return to the project and try again." />;
     return (
-        <div className="mx-auto max-w-3xl p-6">
-            <h1 className="mb-6 text-3xl font-semibold">
-                Edit Project
-            </h1>
+        <div className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6 lg:p-8">
+            <Link to={(ROUTES.project?.details?.(projectId) ?? ROUTES.PROJECT_DETAILS.replace(":projectId", projectId))} className="text-sm text-zinc-400 hover:text-zinc-100">← Back to project</Link>
+            <header className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
+                <h1 className="text-3xl font-semibold tracking-tight">
+                    Edit Project
+                </h1>
+                <p className="mt-2 text-sm text-zinc-400">Update project information, settings and schedule.</p>
+            </header>
 
             <ProjectForm
+                cancelPath={(ROUTES.project?.details?.(projectId) ?? ROUTES.PROJECT_DETAILS.replace(":projectId", projectId))}
+                submitLabel="Save changes"
                 register={register}
                 errors={errors}
                 onSubmit={handleSubmit(onSubmit)}

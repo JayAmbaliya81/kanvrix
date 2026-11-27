@@ -6,6 +6,9 @@ import OrganizationCard from "./OrganizationCard";
 export default function OrganizationList({
     organizations,
     isLoading,
+    isOwner = false,
+    emptyTitle = "No organizations found",
+    emptyDescription = "Create your first organization to get started.",
 }) {
     if (isLoading) {
         return <PageLoader />;
@@ -14,8 +17,8 @@ export default function OrganizationList({
     if (!organizations?.length) {
         return (
             <EmptyState
-                title="No organizations found"
-                description="Create your first organization to get started."
+                title={emptyTitle}
+                description={emptyDescription}
             />
         );
     }
@@ -24,8 +27,9 @@ export default function OrganizationList({
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {organizations.map((organization) => (
                 <OrganizationCard
-                    key={organization._id}
+                    key={organization._id ?? organization.id}
                     organization={organization}
+                    isOwner={isOwner}
                 />
             ))}
         </div>

@@ -1,5 +1,3 @@
-import { useNavigate } from "react-router-dom";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -8,22 +6,15 @@ import Button from "@/components/ui/Button";
 import FormField from "@/components/ui/FormField";
 import Input from "@/components/ui/Input";
 
-import ROUTES from "@/constants/routes";
-
 // import { useLogin } from "@/hooks/auth/useAuth";
 import { useAuth } from "@/hooks/useAuth";
 import { loginSchema } from "@/validation/auth/auth.schema";
-import { useQueryClient } from "@tanstack/react-query";
-
-import QUERY_KEYS from "@/api/queryKeys";
 
 export default function LoginForm() {
-    const navigate = useNavigate();
 
     // const loginMutation = useLogin();
     const { login: loginMutation } = useAuth();
 
-    const queryClient = useQueryClient();
 
     const {
         register,
@@ -39,31 +30,13 @@ export default function LoginForm() {
 
     const onSubmit = (values) => {
         loginMutation.mutate(values, {
-            onSuccess: async (response) => {
+            onSuccess: (response) => {
                 toast.success(response.message);
-
-                await queryClient.invalidateQueries({
-                    queryKey: QUERY_KEYS.auth.currentUser(),
-                });
-
-                navigate(ROUTES.DASHBOARD);
             },
 
             onError: (error) => {
                 toast.error(error.message);
             },
-
-            // uncomment below
-            // const queryClient = useQueryClient();
-            // onSuccess: (response) => {
-            //     toast.success(response.message);
-
-            //     queryClient.invalidateQueries({
-            //         queryKey: QUERY_KEYS.auth.currentUser(),
-            //     });
-
-            //     navigate(ROUTES.DASHBOARD);
-            // }
         });
     };
 

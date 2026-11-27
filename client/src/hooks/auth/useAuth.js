@@ -2,6 +2,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useQueryClient } from "@tanstack/react-query";
 import QUERY_KEYS from "@/api/queryKeys";
 import { clearSession } from "@/utils/clearSession";
+import { setAccessToken } from "@/utils/token";
 
 import {
     getCurrentUser,
@@ -14,30 +15,58 @@ import {
 export function useCurrentUser() {
     return useQuery({
         queryKey: QUERY_KEYS.auth.currentUser(),
+
         queryFn: async ({ signal }) => {
             try {
                 const response = await getCurrentUser(signal);
-                return response?.data?.user ? response.data : response;
+
+                return {
+                    user: response?.data ?? null,
+                    permissions: [],
+                };
+
             } catch (error) {
-                if (error.response?.status === 401) return null;
+                if (error.response?.status === 401) {
+                    return null;
+                }
+
                 throw error;
             }
         },
+
         retry: false,
     });
 }
-
 export function useLogin() {
-
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: login,
+        mutationFn: async (payload) => {
+            const response = await login(payload);
+
+            const accessToken =
+                response?.data?.accessToken ??
+                response?.accessToken;
+
+            if (!accessToken) {
+                throw new Error("Access token missing");
+            }
+
+            return response;
+        },
 
         onSuccess: async (response) => {
+            const accessToken =
+                response?.data?.accessToken ??
+                response?.accessToken;
+
             clearSession(queryClient);
-            setAccessToken(response?.data?.accessToken ?? response?.accessToken);
-            await queryClient.invalidateQueries({ queryKey: QUERY_KEYS.auth.currentUser() });
+
+            setAccessToken(accessToken);
+
+            await queryClient.invalidateQueries({
+                queryKey: QUERY_KEYS.auth.currentUser(),
+            });
         },
     });
 }

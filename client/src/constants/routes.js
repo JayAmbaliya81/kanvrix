@@ -11,16 +11,44 @@ const ROUTES = {
     CREATE_ORGANIZATION: "/organizations/create",
     EDIT_ORGANIZATION: "/organizations/:organizationId/edit",
 
-    WORKSPACES: "/organizations/:organizationId/workspaces",
-    WORKSPACE_DETAILS: "/workspaces/:workspaceId",
-    CREATE_WORKSPACE: "/organizations/:organizationId/workspaces/create",
-    EDIT_WORKSPACE: "/workspaces/:workspaceId/edit",
+    workspace: {
+        LIST: "/organizations/:organizationId/workspaces",
+        CREATE: "/organizations/:organizationId/workspaces/create",
+        DETAILS: "/workspaces/:workspaceId",
+        EDIT: "/workspaces/:workspaceId/edit",
+
+        list: (organizationId) =>
+            `/organizations/${organizationId}/workspaces`,
+
+        create: (organizationId) =>
+            `/organizations/${organizationId}/workspaces/create`,
+
+        details: (workspaceId) =>
+            `/workspaces/${workspaceId}`,
+
+        edit: (workspaceId) =>
+            `/workspaces/${workspaceId}/edit`,
+    },
 
 
-    PROJECTS: "/workspaces/:workspaceId/projects",
-    CREATE_PROJECT: "/workspaces/:workspaceId/projects/create",
-    PROJECT_DETAILS: "/projects/:projectId",
-    EDIT_PROJECT: "/projects/:projectId/edit",
+    project: {
+        LIST: "/workspaces/:workspaceId/projects",
+        CREATE: "/workspaces/:workspaceId/projects/create",
+        DETAILS: "/projects/:projectId",
+        EDIT: "/projects/:projectId/edit",
+
+        list: (workspaceId) =>
+            `/workspaces/${workspaceId}/projects`,
+
+        create: (workspaceId) =>
+            `/workspaces/${workspaceId}/projects/create`,
+
+        details: (projectId) =>
+            `/projects/${projectId}`,
+
+        edit: (projectId) =>
+            `/projects/${projectId}/edit`,
+    },
 
     // TASKS: "/tasks",
     task: {

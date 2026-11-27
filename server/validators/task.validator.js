@@ -8,6 +8,7 @@ const validateCreateTask = (req, res, next) => {
         organizationId,
         projectId,
         title,
+        assigneeId
     } = req.body;
 
     if ([organizationId, projectId, title].some((field) => field?.trim() === "")) {
@@ -21,7 +22,9 @@ const validateCreateTask = (req, res, next) => {
     if (!isValidObjectId(projectId)) {
         throw new ApiError(400, "ProjectId is invalid");
     }
-
+    if (assigneeId && !isValidObjectId(assigneeId)) {
+        throw new ApiError(400, "AssigneeId is invalid");
+    }
     next();
 };
 

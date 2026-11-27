@@ -3,7 +3,7 @@ import { Toaster } from "sonner";
 
 import QueryProvider from "@/providers/QueryProvider";
 import AuthProvider from "@/contexts/AuthContext.jsx";
-import router from "@/routes/AppRouter";
+import router from "@/routes/router";
 
 function AppProviders() {
     return (

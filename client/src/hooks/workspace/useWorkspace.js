@@ -17,7 +17,7 @@ export function useWorkspaces(
     params,
 ) {
     return useQuery({
-        queryKey: QUERY_KEYS.workspace.list(
+        queryKey: QUERY_KEYS.workspaces.list(
             organizationId,
             params,
         ),
@@ -35,7 +35,7 @@ export function useWorkspace(
 ) {
     return useQuery({
         queryKey:
-            QUERY_KEYS.workspace.detail(
+            QUERY_KEYS.workspaces.detail(
                 workspaceId,
             ),
 

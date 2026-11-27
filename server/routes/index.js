@@ -6,6 +6,10 @@ import taskRouter from './tasks.routes.js'
 import labelRouter from './label.routes.js'
 import notificationRouter from "./notifications.routes.js";
 import invitationRouter from './invitations.routes.js'
+import commentRouter from './comments.routes.js';
+import projectRouter from './projects.routes.js';
+import attachmentRouter from './attachment.routes.js';
+
 
 export {
     authRouter,
@@ -15,6 +19,9 @@ export {
     taskRouter,
     labelRouter,
     notificationRouter,
-    invitationRouter
+    invitationRouter,
+    commentRouter,
+    projectRouter,
+    attachmentRouter
 
 }

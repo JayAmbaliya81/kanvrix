@@ -1,12 +1,12 @@
 import { createBrowserRouter } from "react-router-dom";
 
 import AuthLayout from "@/layouts/AuthLayout";
-// import DashboardLayout from "@/layouts/DashboardLayout";
+import DashboardLayout from "@/layouts/DashboardLayout";
 
 import LoginPage from "@/pages/Auth/login/index";
 import RegisterPage from "@/pages/Auth/Register/index";
 
-// import DashboardPage from "@/pages/Dashboard/DashboardPage";
+import DashboardPage from "@/pages/Dashboard/index";
 
 import NotFoundPage from "@/pages/Errors/NotFound";
 
@@ -32,20 +32,20 @@ const router = createBrowserRouter([
             },
         ],
     },
-    // {
-    //     element: <ProtectedRoute />,
-    //     children: [
-    //         {
-    //             element: <DashboardLayout />,
-    //             children: [
-    //                 {
-    //                     path: "/",
-    //                     element: <DashboardPage />,
-    //                 },
-    //             ],
-    //         },
-    //     ],
-    // },
+    {
+        element: <ProtectedRoute />,
+        children: [
+            {
+                element: <DashboardLayout />,
+                children: [
+                    {
+                        path: "/",
+                        element: <DashboardPage />,
+                    },
+                ],
+            },
+        ],
+    },
     {
         path: "*",
         element: <NotFoundPage />,

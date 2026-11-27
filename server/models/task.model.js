@@ -215,14 +215,12 @@ taskSchema.statics.findOverdue = function () {
 
 taskSchema.plugin(mongooseAggregatePaginate);
 
-taskSchema.pre("save", function (next) {
+taskSchema.pre("save", function() {
   this.title = this.title.trim();
 
   if (this.status === "DONE" && !this.completedAt) {
     this.completedAt = new Date();
   }
-
-  next();
 });
 
 export const Task = mongoose.model("Task", taskSchema);

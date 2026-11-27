@@ -28,8 +28,10 @@ export const refreshToken = async () => {
     return data;
 };
 
-export const getCurrentUser = async () => {
-    const { data } = await api.get("/auth/get-user");
+export const getCurrentUser = async (signal) => {
+    const { data } = await api.get("/auth/get-user",{
+        signal,
+    });
 
     return data;
 };

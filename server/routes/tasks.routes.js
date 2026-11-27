@@ -23,7 +23,7 @@ router.route("/")
     .post(
         validateCreateTask,
         createTask
-    );
+    )
 
 router.route("/:taskId")
     .get(

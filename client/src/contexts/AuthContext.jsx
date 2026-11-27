@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { AuthContext } from "./authContext";
-import { useCurrentUser, useLogin, useLogout, useRegister, useRefreshToken } from "@/hooks/auth/useAuth";
+import { useCurrentUser, useLogin, useLogout, useRegister, useRefreshToken } from "../hooks/auth/useAuth";
 import { subscribe } from "@/utils/authEvents";
 import { clearSession } from "@/utils/clearSession";
 

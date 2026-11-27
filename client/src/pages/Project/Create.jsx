@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -46,7 +46,6 @@ export default function CreateProjectPage() {
             teamMembers: [],
         },
     });
-
     const onSubmit = (values) => {
         mutation.mutate(
             {
@@ -61,12 +60,23 @@ export default function CreateProjectPage() {
                         queryKey: QUERY_KEYS.project.list(workspaceId),
                     });
 
+                    const projectId = response?.data?._id;
+
+                    if (!projectId) {
+                        console.error("Project ID missing:", response);
+
+                        navigate(ROUTES.project.list(workspaceId));
+                        return;
+                    }
+
                     navigate(
-                        ROUTES.project.list(workspaceId),
+                        ROUTES.project.details(projectId),
+                        { replace: true }
                     );
                 },
 
                 onError: (error) => {
+                    console.error("Create project failed:", error);
                     toast.error(error.message);
                 },
             },
@@ -74,12 +84,18 @@ export default function CreateProjectPage() {
     };
 
     return (
-        <div className="mx-auto max-w-3xl p-6">
-            <h1 className="mb-6 text-3xl font-semibold">
-                Create Project
-            </h1>
+        <div className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6 lg:p-8">
+            <Link to={(ROUTES.project?.list?.(workspaceId) ?? ROUTES.PROJECTS.replace(":workspaceId", workspaceId))} className="text-sm text-zinc-400 hover:text-zinc-100">← Back to projects</Link>
+            <header className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
+                <h1 className="text-3xl font-semibold tracking-tight">
+                    Create Project
+                </h1>
+                <p className="mt-2 text-sm text-zinc-400">Set up a new project and define its scope.</p>
+            </header>
 
             <ProjectForm
+                cancelPath={(ROUTES.project?.list?.(workspaceId) ?? ROUTES.PROJECTS.replace(":workspaceId", workspaceId))}
+                submitLabel="Create project"
                 register={register}
                 errors={errors}
                 onSubmit={handleSubmit(onSubmit)}

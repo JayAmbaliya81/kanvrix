@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 
 import { useForm } from "react-hook-form";
 
@@ -19,8 +19,10 @@ import {
 } from "@/validation/organization/organization.schema";
 
 import OrganizationForm from "./OrganizationForm";
+import ROUTES from "@/constants/routes";
 
 export default function EditOrganizationPage() {
+    const navigate = useNavigate();
     const { organizationId } = useParams();
     const queryClient = useQueryClient();
     const { data } = useOrganization(
@@ -59,6 +61,9 @@ export default function EditOrganizationPage() {
                         queryKey: QUERY_KEYS.organization.detail(
                             organizationId,
                         ),
+                    });
+                    navigate(ROUTES.ORGANIZATIONS, {
+                        replace: true,
                     });
                 },
 

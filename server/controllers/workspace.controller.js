@@ -3,63 +3,107 @@ import { Workspace } from '../models/workspace.model.js'
 import mongoose, { isValidObjectId } from "mongoose";
 import { Organization } from "../models/organization.model.js";
 import { uploadOnCloudinary } from "../config/cloudinary.js";
+import fs from "fs";
 
 const listWorkspaces = asyncHandler(async (req, res) => {
     const { organizationId } = req.params;
+
     const {
         page = 1,
         limit = 10,
-        query = '',
-        status = 'ACTIVE',
+        query = "",
+        visibility,
         sortBy = "createdAt",
         sortType = "desc",
-    } = req.query
+    } = req.query;
 
     if (!organizationId?.trim()) {
-        throw new ApiError(400, "All fields are required")
+        throw new ApiError(400, "OrganizationId is required");
     }
+
     if (!isValidObjectId(organizationId)) {
         throw new ApiError(400, "OrganizationId is invalid");
     }
-    const limitValue = Math.min(parseInt(limit), 10);
-    const sortOrder = sortType === 'asc' ? 1 : -1;
-    const allowedSortFields = ["name", "status", "createdAt", "updatedAt"]
-    const sortField = allowedSortFields.includes(sortBy) ? sortBy : "createdAt";
 
-    const Workspaces = Workspace.aggregate([
+    const pageValue = Math.max(parseInt(page, 10) || 1, 1);
+    const limitValue = Math.min(
+        Math.max(parseInt(limit, 10) || 10, 1),
+        10
+    );
+
+    const sortOrder = sortType === "asc" ? 1 : -1;
+
+    const allowedSortFields = [
+        "name",
+        "visibility",
+        "createdAt",
+        "updatedAt",
+    ];
+
+    const sortField = allowedSortFields.includes(sortBy)
+        ? sortBy
+        : "createdAt";
+
+    const matchStage = {
+        organizationId: new mongoose.Types.ObjectId(
+            organizationId
+        ),
+    };
+
+    // Optional visibility filter
+    if (visibility && visibility !== "ALL") {
+        if (!["PRIVATE", "PUBLIC"].includes(visibility)) {
+            throw new ApiError(400, "Invalid visibility");
+        }
+
+        matchStage.visibility = visibility;
+    }
+
+    // Optional search filter
+    if (typeof query !== "string") {
+        throw new ApiError(400, "Invalid search query");
+    }
+
+    if (query.trim()) {
+        const search = query.trim().replace(
+            /[.*+?^${}()|[\]\\]/g,
+            "\\$&"
+        );
+
+        matchStage.$or = [
+            { name: { $regex: search, $options: "i" } },
+            { slug: { $regex: search, $options: "i" } },
+        ];
+    }
+
+    const workspaces = Workspace.aggregate([
         {
-            $match: {
-                organizationId: new mongoose.Types.ObjectId(organizationId),
-                status,
-                $or: [
-                    { name: { $regex: query, $options: "i" } },
-                    { slug: { $regex: query, $options: "i" } }
-                ]
-            }
+            $match: matchStage,
         },
         {
             $sort: {
                 [sortField]: sortOrder,
-            }
+                _id: 1,
+            },
+        },
+    ]);
+
+    const workspaceList = await Workspace.aggregatePaginate(
+        workspaces,
+        {
+            page: pageValue,
+            limit: limitValue,
         }
+    );
 
-    ])
-    const options = {
-        page: parseInt(page),
-        limit: limitValue
-    }
-    const workspaceList = await Workspace.aggregatePaginate(Workspaces, options);
-
-    return res
-        .status(200)
-        .json(
-            new ApiResponse(
-                200,
-                workspaceList,
-                "Workspaces fetched Successfully"
-            )
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            workspaceList,
+            "Workspaces fetched successfully"
         )
-})
+    );
+});
 
 
 const createWorkspace = asyncHandler(async (req, res) => {

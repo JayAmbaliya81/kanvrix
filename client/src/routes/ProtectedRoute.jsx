@@ -17,7 +17,7 @@ export default function ProtectedRoute() {
         );
     }
 
-    if (isAuthenticated) {
+    if (!isAuthenticated) {
         return (
             <Navigate
                 replace

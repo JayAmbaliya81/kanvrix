@@ -4,16 +4,16 @@ import Card from "@/components/ui/Card";
 
 import ROUTES from "@/constants/routes";
 
-import { useCurrentUser } from "@/hooks/auth/useAuth";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function DashboardPage() {
-    const { data } = useCurrentUser();
+    const { user } = useAuth();
 
     return (
         <div className="space-y-6 p-6">
             <div>
                 <h1 className="text-3xl font-semibold text-zinc-100">
-                    Welcome, {data?.user?.name}
+                    Welcome, {user?.name}
                 </h1>
 
                 <p className="mt-2 text-zinc-400">

@@ -143,23 +143,6 @@ const createTask = asyncHandler(async (req, res) => {
         comments,
         position,
     } = req.body;
-
-    if ([organizationId, projectId, title].some((field) => field?.trim() === "")) {
-        throw new ApiError(400, "All fields are required");
-    }
-
-    if (!isValidObjectId(organizationId)) {
-        throw new ApiError(400, "OrganizationId is invalid");
-    }
-
-    if (!isValidObjectId(projectId)) {
-        throw new ApiError(400, "ProjectId is invalid");
-    }
-
-    if (assigneeId && !isValidObjectId(assigneeId)) {
-        throw new ApiError(400, "AssigneeId is invalid");
-    }
-
     const project = await Project.findOne({
         _id: projectId,
         organizationId,
@@ -173,7 +156,6 @@ const createTask = asyncHandler(async (req, res) => {
     if (!project.managerId.equals(req.user._id)) {
         throw new ApiError(403, "Unauthorized access");
     }
-
     const task = await Task.create({
         organizationId,
         projectId,
@@ -192,13 +174,11 @@ const createTask = asyncHandler(async (req, res) => {
         comments: comments || [],
         position: position || 0,
     });
-
     const createdTask = await Task.findById(task._id).lean();
 
     if (!createdTask) {
         throw new ApiError(500, "Something went wrong while creating task");
     }
-
     return res
         .status(201)
         .json(

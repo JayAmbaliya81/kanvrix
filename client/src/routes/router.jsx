@@ -1,13 +1,14 @@
 import { createBrowserRouter } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 
 import ROUTES from "@/constants/routes";
 
 import AppLayout from "@/layouts/AppLayout";
 import AuthLayout from "@/layouts/AuthLayout";
 
-import LoginPage from "@/pages/Auth/Login";
+import LoginPage from "@/pages/Auth/login/index";
 import RegisterPage from "@/pages/Auth/Register/index";
-import DashboardPage from "@/pages/Dashboard";
+import DashboardPage from "@/pages/Dashboard/index";
 
 import OrganizationPage from "@/pages/Organization";
 import OrganizationDetailsPage from "@/pages/Organization/Details";
@@ -75,10 +76,6 @@ const router = createBrowserRouter([
                         element: <DashboardPage />,
                     },
                     {
-                        path: ROUTES.DASHBOARD,
-                        element: <OrganizationPage />,
-                    },
-                    {
                         path: ROUTES.ORGANIZATIONS,
                         element: <OrganizationPage />,
                     },
@@ -94,36 +91,38 @@ const router = createBrowserRouter([
                         path: ROUTES.EDIT_ORGANIZATION,
                         element: <EditOrganizationPage />,
                     },
+
+
                     {
-                        path: ROUTES.WORKSPACES,
+                        path: ROUTES.workspace.LIST,
                         element: <WorkspacePage />,
                     },
                     {
-                        path: ROUTES.WORKSPACE_DETAILS,
-                        element: <WorkspaceDetailsPage />
+                        path: ROUTES.workspace.DETAILS,
+                        element: <WorkspaceDetailsPage />,
                     },
                     {
-                        path: ROUTES.CREATE_WORKSPACE,
-                        element: <CreateWorkspacePage />
+                        path: ROUTES.workspace.CREATE,
+                        element: <CreateWorkspacePage />,
                     },
                     {
-                        path: ROUTES.EDIT_WORKSPACE,
-                        element: <EditWorkspacePage />
+                        path: ROUTES.workspace.EDIT,
+                        element: <EditWorkspacePage />,
                     },
                     {
-                        path: ROUTES.PROJECTS,
+                        path: ROUTES.project.LIST,
                         element: <ProjectPage />,
                     },
                     {
-                        path: ROUTES.CREATE_PROJECT,
+                        path: ROUTES.project.CREATE,
                         element: <CreateProjectPage />,
                     },
                     {
-                        path: ROUTES.PROJECT_DETAILS,
+                        path: ROUTES.project.DETAILS,
                         element: <ProjectDetailsPage />,
                     },
                     {
-                        path: ROUTES.EDIT_PROJECT,
+                        path: ROUTES.project.EDIT,
                         element: <EditProjectPage />,
                     },
                     {
@@ -170,7 +169,7 @@ const router = createBrowserRouter([
 
     {
         path: "*",
-        element: <LoginPage />,
+        element: <Navigate to={ROUTES.LOGIN} replace />,
     },
 ]);
 

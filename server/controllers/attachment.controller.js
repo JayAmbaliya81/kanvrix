@@ -6,7 +6,7 @@ import { Attachment } from "../models/attachment.model.js";
 import {
     uploadOnCloudinary,
     deleteOnCloudinary,
-} from "../utils/cloudinary.js";
+} from "../config/cloudinary.js";
 import {
     ApiError,
     ApiResponse,

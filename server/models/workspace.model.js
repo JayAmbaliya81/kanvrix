@@ -83,8 +83,8 @@ workspaceSchema.methods.isPublic = function () {
 
 // may have bug(check for bug here)
 workspaceSchema.methods.isOwner = function (userId) {
-    return this.organizationId?.equals(userId);
-}
+    return this.createdBy?.equals(userId) ?? false;
+};
 
 workspaceSchema.statics.findBySlug = function (
     organizationId,
