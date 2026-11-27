@@ -1,16 +1,25 @@
 import multer from "multer";
-import path from "path";
+import os from "node:os";
+
+// const storage = multer.diskStorage({
+//   destination: function (req, file, cb) {
+//     cb(null, path.join(process.cwd(), "public/temp"))
+//   },
+//   filename: function (req, file, cb) {
+//     console.log("FILE: ", file)
+//     cb(null, `${Date.now()}-${file.originalname}`)
+//   },
+
+// })
 
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
-    cb(null, path.join(process.cwd(), "public/temp"))
+    cb(null, os.tmpdir());
   },
   filename: function (req, file, cb) {
-    console.log("FILE: ", file)
-    cb(null, `${Date.now()}-${file.originalname}`)
+    cb(null, `${Date.now()}-${file.originalname}`);
   },
-
-})
+});
 const allowedMimeTypes = [
   "application/pdf",
   "application/msword",
@@ -26,7 +35,7 @@ const allowedMimeTypes = [
 export const upload = multer({
   storage,
   limits: {
-    fileSize: 5 * 1024 * 1024  // 5MB
+    fileSize: 4 * 1024 * 1024  // 5MB
   },
   fileFilter: function (req, file, cb) {
     if (

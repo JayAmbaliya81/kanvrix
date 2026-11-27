@@ -6,8 +6,17 @@ import morgan from "morgan"
 import rateLimiter from './middlewares/rateLimiter.middleware.js'
 import { errorHandler } from './middlewares/errorHandler.middleware.js'
 import { ApiError, ApiResponse } from './utils/index.js'
+import connectDB from "./config/db.js"
 
-const app = express()
+const app = express();
+app.use(async (req, res, next) => {
+    try {
+        await connectDB();
+        next();
+    } catch (error) {
+        next(error);
+    }
+});
 
 
 app.use(cors({

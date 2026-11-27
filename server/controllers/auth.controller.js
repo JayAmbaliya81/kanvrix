@@ -180,7 +180,7 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
             secure: true
         }
 
-        const { accessToken, newRefreshToken } = await generateAccessAndRefreshTokens(user)
+        const { accessToken, refreshToken:newRefreshToken } = await generateAccessAndRefreshTokens(user)
         console.log("Refreshed access tokens successfully!!")
         return res
             .status(200)

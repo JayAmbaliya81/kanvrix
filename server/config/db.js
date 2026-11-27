@@ -1,14 +1,25 @@
+
 import mongoose from "mongoose";
 import { DB_NAME } from "../constants.js";
 
-const connectDB = async () => {
-    try {
-        const connectionInstance = await mongoose.connect(`${process.env.MONGODB_URI}/${DB_NAME}`)
-        console.log(`\n MONGODB connected !! DB Host: ${connectionInstance.connection.host}`);
-    } catch (err) {
-        console.log('MONGODB connection error: ', err);
-        process.exit(1)
-    }
-}
+let connectionPromise = null;
 
-export default connectDB
+const connectDB = async () => {
+    if (mongoose.connection.readyState === 1) {
+        return mongoose.connection;
+    }
+
+    if (!connectionPromise) {
+        connectionPromise = mongoose.connect(
+            process.env.MONGODB_URI,
+            { dbName: DB_NAME }
+        ).catch((error) => {
+            connectionPromise = null;
+            throw error;
+        });
+    }
+
+    return connectionPromise;
+};
+
+export default connectDB;
