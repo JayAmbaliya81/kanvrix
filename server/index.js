@@ -1,32 +1,20 @@
-import "dotenv/config"
+
+import "dotenv/config";
 import connectDB from "./config/db.js";
 import { app } from "./app.js";
 
-connectDB()
-  .then(() => {
+if (!process.env.VERCEL) {
+    connectDB()
+        .then(() => {
+            const port = process.env.PORT || 8000;
 
-    app.on("error", (err) => {
-      console.log("ERROR: ", err);
-      throw err
-    })
+            app.listen(port, () => {
+                console.log(`Server is running at port ${port}`);
+            });
+        })
+        .catch((err) => {
+            console.error("MongoDB connection failed:", err);
+        });
+}
 
-    let port = process.env.PORT || 8000
-    const server = app.listen(port, () => {
-      console.log(`Server is running at port ${port}`);
-    })
-
-    process.on("unhandledRejection", (err) => {
-      console.error('ERROR :: index.js :: unhandledRejection :: ', err)
-      server.close(() => process.exit(1));
-    });
-
-    process.on("uncaughtException", (err) => {
-      console.error('ERROR :: index.js :: uncaughtException :: ', err)
-      process.exit(1);
-    });
-    
-  })
-  .catch((err) => {
-    console.log('mongoDB connection failed!! :: ', err);
-  })
-
+export default app;

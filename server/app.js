@@ -9,6 +9,13 @@ import { ApiError, ApiResponse } from './utils/index.js'
 import connectDB from "./config/db.js"
 
 const app = express();
+
+app.use(cors({
+    origin: process.env.CORS_ORIGIN,
+    credentials: true
+}))
+
+
 app.use(async (req, res, next) => {
     try {
         await connectDB();
@@ -17,12 +24,6 @@ app.use(async (req, res, next) => {
         next(error);
     }
 });
-
-
-app.use(cors({
-    origin: process.env.CORS_ORIGIN,
-    credentials: true
-}))
 
 app.use(helmet());
 

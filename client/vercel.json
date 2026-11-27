@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://kanvrix.vercel.app//api/:path*"
+      "destination": "https://kanvrix-backend.vercel.app/api/:path*"
     },
     {
       "source": "/(.*)",
