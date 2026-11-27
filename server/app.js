@@ -13,34 +13,59 @@ const app = express();
 app.use(cors({
     origin: process.env.CORS_ORIGIN,
     credentials: true
-}))
+}));
 
+app.use(helmet());
+app.use(morgan("dev"));
 
+// Health check without database dependency
+app.get("/", (req, res) => {
+    res.status(200).json({
+        success: true,
+        message: "Kanvrix Backend is running"
+    });
+});
+
+app.get("/api/v1/health", (req, res) => {
+    res.status(200).json(
+        new ApiResponse(200, "dummy data", "Api is running")
+    );
+});
+
+// Database connection middleware
 app.use(async (req, res, next) => {
     try {
         await connectDB();
         next();
     } catch (error) {
+        console.error("MongoDB connection failed:", error);
         next(error);
     }
 });
 
-app.use(helmet());
+app.use(rateLimiter);
 
-app.use(rateLimiter)
+app.use(express.json({ limit: "16kb" }));
 
-app.use(morgan("dev"));
+app.use(express.urlencoded({
+    extended: true,
+    limit: "16kb"
+}));
 
-app.use(express.json({ limit: "16kb" }))
-app.use(express.urlencoded({ extended: true, limit: "16kb" }))
-app.use(express.static("public"))
-app.use(cookieParser())
-
+app.use(express.static("public"));
+app.use(cookieParser());
 
 // Health Check 
 app.get("/api/v1/health", (req, res) => {
     res.json(
         new ApiResponse(200, "dummy data", "Api is running"));
+});
+
+app.get("/api/v1/health/db", (req, res) => {
+    res.status(200).json({
+        success: true,
+        message: "MongoDB connected successfully"
+    });
 });
 
 
