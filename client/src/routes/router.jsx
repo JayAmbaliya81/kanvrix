@@ -6,6 +6,7 @@ import ROUTES from "@/constants/routes";
 import AppLayout from "@/layouts/AppLayout";
 import AuthLayout from "@/layouts/AuthLayout";
 
+import HomePage from "@/pages/Home";
 import LoginPage from "@/pages/Auth/login/index";
 import RegisterPage from "@/pages/Auth/Register/index";
 import DashboardPage from "@/pages/Dashboard/index";
@@ -45,6 +46,10 @@ import PublicRoute from "./PublicRoute";
 
 
 const router = createBrowserRouter([
+    {
+        path: ROUTES.ROOT,
+        element: <HomePage />,
+    },
     {
         element: <PublicRoute />,
         children: [
